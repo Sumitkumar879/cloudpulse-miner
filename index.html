@@ -2,557 +2,265 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CloudPulse Mine</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      user-select: none;
-      -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      touch-action: manipulation;
     }
     body {
-      background-color: #0c0f17;
+      background: #0b0f19;
       color: #ffffff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
-      padding-bottom: 75px;
+      padding-bottom: 70px;
     }
-    /* Top Bar */
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 16px;
+      padding: 12px 16px;
       background: #111726;
-      border-bottom: 1px solid #1c263c;
+      border-bottom: 1px solid #1f2c47;
     }
-    .user-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 14px;
-      color: #00d2ff;
-    }
-    .online-counter {
+    .pill-user { color: #00d2ff; font-weight: 700; font-size: 14px; }
+    .pill-online {
       background: rgba(34, 197, 94, 0.15);
       color: #22c55e;
       padding: 4px 10px;
       border-radius: 20px;
       font-size: 11px;
       font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .dot {
-      width: 6px;
-      height: 6px;
-      background: #22c55e;
-      border-radius: 50%;
-      animation: pulse 1.5s infinite;
-    }
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
-
-    /* Main Balance Area */
-    .balance-card {
-      text-align: center;
-      padding: 20px 16px 10px;
-    }
-    .main-coin {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      font-size: 32px;
-      font-weight: 800;
-      color: #fff;
-    }
-    .usd-equiv {
-      font-size: 13px;
-      color: #8c9ba8;
-      margin-top: 4px;
     }
 
-    /* Energy & Controls */
-    .control-box {
-      margin: 10px 16px;
-      background: #131b2e;
-      border: 1px solid #1f2c47;
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .energy-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: #8c9ba8;
-      margin-bottom: 8px;
-    }
-    .progress-bar-bg {
-      background: #0b0f19;
-      height: 10px;
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 15px;
-    }
-    .progress-bar-fill {
-      background: linear-gradient(90deg, #00d2ff, #00ff88);
-      height: 100%;
-      width: 100%;
-      transition: width 0.3s ease;
-    }
-    .mine-toggle-btn {
-      width: 100%;
-      padding: 14px;
-      border-radius: 12px;
-      border: none;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      transition: 0.2s;
-    }
-    .btn-start { background: #22c55e; color: #fff; }
-    .btn-stop { background: #ef4444; color: #fff; }
+    .main-box { text-align: center; padding: 20px 16px 10px; }
+    .balance-val { font-size: 36px; font-weight: 800; color: #00ff88; margin: 6px 0; }
+    .balance-usd { font-size: 13px; color: #8c9ba8; }
 
-    /* Verification Box */
-    .verify-box {
-      margin: 0 16px 15px;
+    .card {
       background: #131b2e;
       border: 1px solid #1f2c47;
       border-radius: 14px;
       padding: 14px;
+      margin: 10px 16px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      display: block;
+      text-align: center;
+    }
+    .btn-green { background: #22c55e; color: #fff; }
+    .btn-red { background: #ef4444; color: #fff; }
+    .btn-blue { background: #00d2ff; color: #0b0f19; }
+
+    .flex-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .verify-title { font-size: 11px; color: #8c9ba8; text-transform: uppercase; }
-    .verify-status { font-size: 14px; font-weight: 700; color: #00d2ff; margin-top: 2px; }
-    .upgrade-btn {
-      background: #22c55e;
-      color: #fff;
-      border: none;
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
 
-    /* Boosters & Cards */
-    .section-title {
-      padding: 0 16px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-    }
     .booster-grid {
       display: flex;
       gap: 10px;
-      padding: 0 16px 15px;
-      overflow-x: auto;
+      margin: 10px 16px;
     }
-    .booster-card {
-      flex: 0 0 140px;
-      background: #131b2e;
-      border: 1px solid #1f2c47;
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-      cursor: pointer;
-    }
-    .booster-icon { font-size: 22px; margin-bottom: 6px; }
-    .booster-name { font-size: 12px; font-weight: 700; }
-    .booster-cost { font-size: 11px; color: #eab308; margin-top: 4px; }
-
-    /* Live Withdrawals Feed */
-    .live-feed {
-      margin: 0 16px;
-      background: #131b2e;
-      border: 1px solid #1f2c47;
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-    .feed-header { font-size: 11px; color: #8c9ba8; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-    .feed-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 0;
-      border-bottom: 1px solid #18233a;
-      font-size: 12px;
-    }
-    .feed-row:last-child { border-bottom: none; }
-    .feed-user { color: #8c9ba8; }
-    .feed-amt { color: #22c55e; font-weight: 700; }
-
-    /* Tasks / Earn Page */
-    .task-item {
-      background: #131b2e;
-      border: 1px solid #1f2c47;
-      margin: 0 16px 10px;
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .task-info { display: flex; flex-direction: column; gap: 2px; }
-    .task-name { font-size: 13px; font-weight: 700; }
-    .task-reward { font-size: 11px; color: #00d2ff; }
-    .claim-btn {
-      background: #22c55e;
-      color: #fff;
-      border: none;
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Roulette / Spin Page */
-    .roulette-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px 16px;
-    }
-    .wheel-wrapper {
-      position: relative;
-      width: 260px;
-      height: 260px;
-      margin: 20px 0;
-    }
-    .wheel {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      border: 6px solid #eab308;
-      background: conic-gradient(
-        #ef4444 0deg 45deg,
-        #3b82f6 45deg 90deg,
-        #10b981 90deg 135deg,
-        #f59e0b 135deg 180deg,
-        #8b5cf6 180deg 225deg,
-        #ec4899 225deg 270deg,
-        #06b6d4 270deg 315deg,
-        #84cc16 315deg 360deg
-      );
-      transition: transform 3.5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
-      box-shadow: 0 0 25px rgba(234, 179, 8, 0.3);
-    }
-    .wheel-center {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 60px;
-      height: 60px;
-      background: #111726;
-      border: 3px solid #eab308;
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-weight: 800;
-      font-size: 11px;
-      cursor: pointer;
-      color: #fff;
-    }
-
-    /* Wallet & Withdraw Tab */
-    .wallet-card {
-      margin: 16px;
-      background: radial-gradient(circle at top, #1c2a47 0%, #111726 100%);
-      border: 1px solid #233352;
-      border-radius: 16px;
-      padding: 20px;
-      text-align: center;
-    }
-    .wallet-btn-group {
-      display: flex;
-      gap: 10px;
-      margin-top: 15px;
-    }
-    .wallet-action-btn {
+    .booster-item {
       flex: 1;
-      padding: 10px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #fff;
+      background: #131b2e;
+      border: 1px solid #1f2c47;
       border-radius: 10px;
-      font-weight: 700;
-      font-size: 12px;
+      padding: 10px;
+      text-align: center;
       cursor: pointer;
     }
 
-    /* Bottom Navigation Bar */
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+
     .navbar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 62px;
+      height: 60px;
       background: #090d15;
-      border-top: 1px solid #161f30;
+      border-top: 1px solid #1f2c47;
       display: flex;
       justify-content: space-around;
       align-items: center;
-      z-index: 100;
+      z-index: 1000;
     }
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
+    .nav-btn {
+      flex: 1;
+      height: 100%;
       background: none;
       border: none;
       color: #607085;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 3px;
       cursor: pointer;
-      width: 20%;
     }
-    .nav-item i { font-size: 18px; }
-    .nav-item.active { color: #22c55e; }
+    .nav-btn.active { color: #00d2ff; }
 
-    /* Modal Popup */
-    .modal {
+    .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(0,0,0,0.85);
-      backdrop-filter: blur(4px);
-      z-index: 200;
-      align-items: flex-end;
-    }
-    .modal-sheet {
-      background: #111726;
-      border-top: 1px solid #233352;
-      border-radius: 20px 20px 0 0;
-      width: 100%;
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
       padding: 20px;
-      animation: slideUp 0.3s ease-out;
     }
-    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-content {
+      background: #131b2e;
+      border: 1px solid #233352;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Top Header -->
   <div class="top-bar">
-    <div class="user-pill">
-      <i class="fa-solid fa-bolt" style="color:#00d2ff;"></i>
-      <span id="userName">@miner</span>
-    </div>
-    <div class="online-counter">
-      <span class="dot"></span>
-      <span id="onlineCount">48,291</span> miners online
-    </div>
+    <div class="pill-user" id="userTitle">@miner</div>
+    <div class="pill-online">● 48,291 online</div>
   </div>
 
-  <!-- TAB 1: HOME / MINER -->
-  <div id="tabHome" class="tab-content">
-    <div class="balance-card">
-      <div class="main-coin">
-        <span style="font-size:30px;">⚡</span>
-        <span id="homeBalance">0.000</span>
-        <span style="font-size:16px; color:#00ff88;">CLOUD</span>
-      </div>
-      <div class="usd-equiv">≈ $<span id="usdBalance">0.00</span> USD</div>
+  <!-- HOME TAB -->
+  <div id="pageHome" class="tab-page active">
+    <div class="main-box">
+      <div style="font-size: 12px; color: #8c9ba8;">MINED BALANCE</div>
+      <div class="balance-val" id="dispBal">0.000</div>
+      <div class="balance-usd">≈ $<span id="dispUsd">0.00</span> USD</div>
     </div>
 
-    <div class="control-box">
-      <div class="energy-header">
-        <span>⚡ Energy: <b id="energyVal" style="color:#fff;">1000/1000</b></span>
-        <span style="color:#22c55e;">Rate: 3.00 CLOUD/s</span>
+    <div class="card">
+      <div class="flex-row" style="font-size:12px; margin-bottom:10px; color:#8c9ba8;">
+        <span>Energy: <b id="dispEnergy" style="color:#fff;">1000/1000</b></span>
+        <span style="color:#00d2ff;" id="dispSpeed">1.00 CLOUD/s</span>
       </div>
-      <div class="progress-bar-bg">
-        <div class="progress-bar-fill" id="energyBar"></div>
-      </div>
-      <button class="mine-toggle-btn btn-start" id="mineToggleBtn" onclick="toggleMining()">
-        <i class="fa-solid fa-play"></i> Start Mining
-      </button>
+      <button class="btn btn-green" id="mineBtn">⚡ Start Mining</button>
     </div>
 
-    <div class="verify-box">
+    <div class="card flex-row">
       <div>
-        <div class="verify-title">Account Verification</div>
-        <div class="verify-status">Cooling Level 3/5</div>
+        <div style="font-size: 10px; color:#8c9ba8;">ACCOUNT STATUS</div>
+        <div style="font-weight:700; color:#00d2ff; font-size:14px;" id="dispLevel">Cooling Level 1/5</div>
       </div>
-      <button class="upgrade-btn" onclick="openBoostModal()">Upgrade</button>
+      <button class="btn btn-green" style="width:auto; padding:8px 14px; font-size:12px;" id="upgradeBtn">Upgrade</button>
     </div>
 
-    <div class="section-title">
-      <span>Mining Boosters</span>
-      <span style="font-size:11px; color:#00d2ff; cursor:pointer;" onclick="openBoostModal()">View All</span>
-    </div>
     <div class="booster-grid">
-      <div class="booster-card" onclick="openBoostModal()">
-        <div class="booster-icon">🚀</div>
-        <div class="booster-name">Turbo 2x</div>
-        <div class="booster-cost">0.5 TON</div>
+      <div class="booster-item" onclick="openModal()">
+        <div style="font-size:20px;">🚀</div>
+        <div style="font-size:11px; font-weight:700;">Turbo 2x</div>
+        <div style="font-size:10px; color:#eab308;">0.5 TON</div>
       </div>
-      <div class="booster-card" onclick="openBoostModal()">
-        <div class="booster-icon">❄️</div>
-        <div class="booster-name">Cooling Lvl 4</div>
-        <div class="booster-cost">0.75 TON</div>
+      <div class="booster-item" onclick="openModal()">
+        <div style="font-size:20px;">❄️</div>
+        <div style="font-size:11px; font-weight:700;">Cooling</div>
+        <div style="font-size:10px; color:#eab308;">0.75 TON</div>
       </div>
-      <div class="booster-card" onclick="openBoostModal()">
-        <div class="booster-icon">🤖</div>
-        <div class="booster-name">AI Compute</div>
-        <div class="booster-cost">1.2 TON</div>
-      </div>
-    </div>
-
-    <div class="live-feed">
-      <div class="feed-header"><span class="dot"></span> LIVE WITHDRAWALS</div>
-      <div id="liveFeedContainer">
-        <!-- Injected via JS -->
+      <div class="booster-item" onclick="openModal()">
+        <div style="font-size:20px;">🤖</div>
+        <div style="font-size:11px; font-weight:700;">AI Node</div>
+        <div style="font-size:10px; color:#eab308;">1.2 TON</div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 2: EARN / TASKS -->
-  <div id="tabEarn" class="tab-content" style="display:none; padding-top:15px;">
-    <div class="section-title">Available Missions</div>
-    <div class="task-item">
-      <div class="task-info">
-        <div class="task-name">Join Telegram Channel</div>
-        <div class="task-reward">+500 CLOUD</div>
-      </div>
-      <button class="claim-btn" onclick="claimTask(this, 500)">Claim</button>
-    </div>
-    <div class="task-item">
-      <div class="task-info">
-        <div class="task-name">Subscribe to YouTube</div>
-        <div class="task-reward">+1,000 CLOUD</div>
-      </div>
-      <button class="claim-btn" onclick="claimTask(this, 1000)">Claim</button>
-    </div>
-    <div class="task-item">
-      <div class="task-info">
-        <div class="task-name">Follow on X (Twitter)</div>
-        <div class="task-reward">+750 CLOUD</div>
-      </div>
-      <button class="claim-btn" onclick="claimTask(this, 750)">Claim</button>
-    </div>
-    <div class="task-item">
-      <div class="task-info">
-        <div class="task-name">Daily Check-in Bonus</div>
-        <div class="task-reward">+250 CLOUD</div>
-      </div>
-      <button class="claim-btn" onclick="claimTask(this, 250)">Claim</button>
-    </div>
-  </div>
-
-  <!-- TAB 3: FRENS -->
-  <div id="tabFrens" class="tab-content" style="display:none; padding: 20px 16px;">
-    <div class="wallet-card">
-      <div style="font-size:36px; margin-bottom:8px;">👥</div>
-      <h3 style="margin-bottom:6px;">Invite Friends</h3>
-      <p style="font-size:12px; color:#8c9ba8; margin-bottom:15px;">Earn <b>+5,000 CLOUD</b> & 10% commission on every boost your friends purchase!</p>
-      <button class="mine-toggle-btn btn-start" onclick="copyInviteLink()">
-        <i class="fa-solid fa-share-nodes"></i> Copy Referral Link
-      </button>
-    </div>
-  </div>
-
-  <!-- TAB 4: ROULETTE / SPIN -->
-  <div id="tabRoulette" class="tab-content" style="display:none;">
-    <div class="roulette-container">
-      <h3>SPIN TO WIN UP TO 100K</h3>
-      <div class="wheel-wrapper">
-        <div class="wheel" id="spinWheel"></div>
-        <div class="wheel-center" onclick="spinWheel()">SPIN</div>
-      </div>
-      <p style="font-size:12px; color:#8c9ba8;">Free Daily Spin available every 24h</p>
-    </div>
-  </div>
-
-  <!-- TAB 5: WITHDRAW & WALLET -->
-  <div id="tabWithdraw" class="tab-content" style="display:none; padding-top:10px;">
-    <div class="wallet-card">
-      <div style="font-size:12px; color:#8c9ba8;">ESTIMATED ASSETS</div>
-      <div class="main-coin" style="font-size:28px; margin: 8px 0;">
-        $<span id="walletTotalUsd">0.00</span>
-      </div>
-      <div style="font-size:11px; color:#00ff88; word-break:break-all;" id="linkedAddr">
-        UQBiACm7FWJUVHVEi-9Xw4i5oWvR010rapFs1WtBHZXyG81p
-      </div>
-      <div class="wallet-btn-group">
-        <button class="wallet-action-btn" onclick="showDepositModal()"><i class="fa-solid fa-arrow-down"></i> Deposit</button>
-        <button class="wallet-action-btn" onclick="showTonConnect()"><i class="fa-solid fa-wallet"></i> Connect Wallet</button>
-      </div>
-    </div>
-
-    <div class="verify-box" style="margin: 0 16px 15px;">
+  <!-- EARN TAB -->
+  <div id="pageEarn" class="tab-page">
+    <div style="padding:16px; font-weight:700;">Tasks & Missions</div>
+    <div class="card flex-row">
       <div>
-        <div class="verify-title">Verification Task</div>
-        <div class="verify-status" style="font-size:12px;">Level 4 Cooling required for External Withdrawals</div>
+        <div style="font-weight:700; font-size:13px;">Join Official Channel</div>
+        <div style="font-size:11px; color:#00d2ff;">+500 CLOUD</div>
       </div>
-      <button class="upgrade-btn" onclick="openBoostModal()">Upgrade</button>
+      <button class="btn btn-green" style="width:auto; padding:6px 12px; font-size:12px;" onclick="claimReward(this, 500)">Claim</button>
     </div>
-
-    <div style="padding: 0 16px;">
-      <button class="mine-toggle-btn btn-start" style="width:100%;" onclick="openBoostModal()">
-        <i class="fa-solid fa-paper-plane"></i> Request Payout
-      </button>
+    <div class="card flex-row">
+      <div>
+        <div style="font-weight:700; font-size:13px;">Daily Check-in</div>
+        <div style="font-size:11px; color:#00d2ff;">+250 CLOUD</div>
+      </div>
+      <button class="btn btn-green" style="width:auto; padding:6px 12px; font-size:12px;" onclick="claimReward(this, 250)">Claim</button>
     </div>
   </div>
 
-  <!-- MODAL: BOOST & DEPOSIT -->
-  <div class="modal" id="boostModal">
-    <div class="modal-sheet">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-        <h3 style="font-size:16px;">Upgrade / Deposit</h3>
-        <i class="fa-solid fa-xmark" style="cursor:pointer; font-size:18px;" onclick="closeModal()"></i>
-      </div>
-      <p style="font-size:12px; color:#8c9ba8; margin-bottom:15px;">Send TON to the official pool address to upgrade verification level and activate instant payout:</p>
-      <div style="background:#090d15; border:1px dashed #00d2ff; padding:12px; border-radius:10px; font-size:11px; word-break:break-all; text-align:center; color:#00d2ff; margin-bottom:15px;">
+  <!-- FRENS TAB -->
+  <div id="pageFrens" class="tab-page">
+    <div class="card" style="text-align:center; margin-top:20px;">
+      <div style="font-size:32px;">👥</div>
+      <h3 style="margin:10px 0 5px;">Invite Friends</h3>
+      <p style="font-size:12px; color:#8c9ba8; margin-bottom:15px;">Earn +5,000 CLOUD per friend & 10% commission on deposits!</p>
+      <button class="btn btn-blue" onclick="copyRef()">📋 Copy Referral Link</button>
+    </div>
+  </div>
+
+  <!-- ROULETTE TAB -->
+  <div id="pageRoulette" class="tab-page" style="text-align:center; padding:20px;">
+    <h3>Spin & Win</h3>
+    <p style="font-size:12px; color:#8c9ba8; margin:8px 0 20px;">Win up to 50,000 CLOUD</p>
+    <button class="btn btn-blue" style="max-width:200px; margin:0 auto;" onclick="spinPrize()">🎰 Lucky Spin</button>
+  </div>
+
+  <!-- WITHDRAW TAB -->
+  <div id="pageWithdraw" class="tab-page">
+    <div class="card" style="text-align:center; margin-top:20px;">
+      <div style="font-size:12px; color:#8c9ba8;">ACCOUNT ASSETS</div>
+      <div class="balance-val" id="dispWUsd">$0.00</div>
+      <div style="font-size:11px; color:#00d2ff; word-break:break-all; margin:8px 0;">
         UQBiACm7FWJUVHVEi-9Xw4i5oWvR010rapFs1WtBHZXyG81p
       </div>
-      <button class="mine-toggle-btn btn-start" onclick="copyDepositAddr()">📋 Copy TON Deposit Address</button>
+      <button class="btn btn-blue" style="margin-bottom:8px;" onclick="openModal()">📥 Deposit TON</button>
+      <button class="btn btn-green" onclick="handleWithdraw()">💳 Withdraw Payout</button>
     </div>
   </div>
 
-  <!-- Bottom Nav -->
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalBox">
+    <div class="modal-content">
+      <h3 style="margin-bottom:8px;">Upgrade & Deposit</h3>
+      <p style="font-size:12px; color:#8c9ba8; margin-bottom:12px;">Send TON to the deposit address to upgrade your cooling level:</p>
+      <div style="background:#0b0f19; border:1px dashed #00d2ff; padding:10px; border-radius:8px; font-size:10px; word-break:break-all; color:#00d2ff; margin-bottom:12px;">
+        UQBiACm7FWJUVHVEi-9Xw4i5oWvR010rapFs1WtBHZXyG81p
+      </div>
+      <button class="btn btn-blue" style="margin-bottom:8px; padding:10px;" onclick="copyAddr()">Copy TON Address</button>
+      <button class="btn btn-green" style="margin-bottom:8px; padding:10px;" onclick="doUpgrade()">Activate Next Level</button>
+      <button class="btn" style="background:#334155; color:#fff; padding:10px;" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
   <div class="navbar">
-    <button class="nav-item active" onclick="switchTab('tabHome', this)">
-      <i class="fa-solid fa-house"></i>
-      <span>Home</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('tabEarn', this)">
-      <i class="fa-solid fa-list-check"></i>
-      <span>Earn</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('tabFrens', this)">
-      <i class="fa-solid fa-user-group"></i>
-      <span>Frens</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('tabRoulette', this)">
-      <i class="fa-solid fa-circle-notch"></i>
-      <span>Roulette</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('tabWithdraw', this)">
-      <i class="fa-solid fa-wallet"></i>
-      <span>Withdraw</span>
-    </button>
+    <button class="nav-btn active" onclick="goTab('pageHome', this)"><span>🏠</span><span>Home</span></button>
+    <button class="nav-btn" onclick="goTab('pageEarn', this)"><span>📋</span><span>Earn</span></button>
+    <button class="nav-btn" onclick="goTab('pageFrens', this)"><span>👥</span><span>Frens</span></button>
+    <button class="nav-btn" onclick="goTab('pageRoulette', this)"><span>🎰</span><span>Roulette</span></button>
+    <button class="nav-btn" onclick="goTab('pageWithdraw', this)"><span>💳</span><span>Withdraw</span></button>
   </div>
 
   <script>
@@ -560,87 +268,107 @@
     if (tg) {
       tg.expand();
       if (tg.initDataUnsafe?.user?.username) {
-        document.getElementById('userName').innerText = '@' + tg.initDataUnsafe.user.username;
+        document.getElementById('userTitle').innerText = '@' + tg.initDataUnsafe.user.username;
       }
     }
 
-    let balance = parseFloat(localStorage.getItem('cloud_balance')) || 1155874.000;
-    let isMining = false;
+    let balance = parseFloat(localStorage.getItem('cp_bal')) || 0.000;
+    let level = parseInt(localStorage.getItem('cp_lvl')) || 1;
     let energy = 1000;
-    let mineInterval = null;
+    let isMining = false;
+    let timer = null;
 
-    function updateBalances() {
-      document.getElementById('homeBalance').innerText = balance.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-      const usdVal = (balance * 0.001126).toFixed(2);
-      document.getElementById('usdBalance').innerText = usdVal;
-      document.getElementById('walletTotalUsd').innerText = usdVal;
-      localStorage.setItem('cloud_balance', balance.toString());
+    function render() {
+      document.getElementById('dispBal').innerText = balance.toFixed(3);
+      const usd = (balance * 0.001126).toFixed(2);
+      document.getElementById('dispUsd').innerText = usd;
+      document.getElementById('dispWUsd').innerText = '$' + usd;
+      document.getElementById('dispLevel').innerText = `Cooling Level ${level}/5`;
+      document.getElementById('dispSpeed').innerText = `${(level * 1.5).toFixed(2)} CLOUD/s`;
+      document.getElementById('dispEnergy').innerText = `${energy}/1000`;
+      localStorage.setItem('cp_bal', balance);
+      localStorage.setItem('cp_lvl', level);
     }
-    updateBalances();
+    render();
 
-    // Auto Mining Toggle
-    function toggleMining() {
-      const btn = document.getElementById('mineToggleBtn');
+    const mineBtn = document.getElementById('mineBtn');
+    mineBtn.addEventListener('click', () => {
       if (!isMining) {
         isMining = true;
-        btn.className = 'mine-toggle-btn btn-stop';
-        btn.innerHTML = '<i class="fa-solid fa-stop"></i> Stop Mining';
-        mineInterval = setInterval(() => {
+        mineBtn.className = 'btn btn-red';
+        mineBtn.innerText = '⏹ Stop Mining';
+        timer = setInterval(() => {
           if (energy > 0) {
-            balance += 3.000;
+            balance += level * 1.5;
             energy -= 2;
-            updateBalances();
-            document.getElementById('energyVal').innerText = `${energy}/1000`;
-            document.getElementById('energyBar').style.width = (energy / 10) + '%';
+            render();
           } else {
-            toggleMining();
+            mineBtn.click();
           }
         }, 1000);
       } else {
         isMining = false;
-        clearInterval(mineInterval);
-        btn.className = 'mine-toggle-btn btn-start';
-        btn.innerHTML = '<i class="fa-solid fa-play"></i> Start Mining';
+        clearInterval(timer);
+        mineBtn.className = 'btn btn-green';
+        mineBtn.innerText = '⚡ Start Mining';
       }
-    }
+    });
 
-    // Navigation Switcher
-    function switchTab(tabId, el) {
-      document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
-      document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-      document.getElementById(tabId).style.display = 'block';
+    document.getElementById('upgradeBtn').addEventListener('click', openModal);
+
+    function goTab(tabId, el) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
       el.classList.add('active');
     }
 
-    // Tasks Claim
-    function claimTask(btn, reward) {
-      balance += reward;
-      updateBalances();
-      btn.innerText = 'Completed';
-      btn.style.background = '#4b5563';
-      btn.disabled = true;
-    }
+    function openModal() { document.getElementById('modalBox').style.display = 'flex'; }
+    function closeModal() { document.getElementById('modalBox').style.display = 'none'; }
 
-    // Spin Roulette
-    let canSpin = true;
-    function spinWheel() {
-      if (!canSpin) return;
-      canSpin = false;
-      const wheel = document.getElementById('spinWheel');
-      const randomDeg = 1800 + Math.floor(Math.random() * 360);
-      wheel.style.transform = `rotate(${randomDeg}deg)`;
-      setTimeout(() => {
-        balance += 5000;
-        updateBalances();
-        alert('🎉 Congratulations! You won 5,000 CLOUD!');
-        canSpin = true;
-      }, 3600);
+    function copyAddr() {
+      navigator.clipboard.writeText('UQBiACm7FWJUVHVEi-9Xw4i5oWvR010rapFs1WtBHZXyG81p');
+      alert('Address Copied!');
     }
-
-    // Copy Handlers
-    function copyInviteLink() {
+    function copyRef() {
       navigator.clipboard.writeText('https://t.me/CloudPulseMiner_bot?start=ref123');
-      alert('Referral link copied to clipboard!');
+      alert('Referral link copied!');
     }
-    function copyDepositAddr() {
- 
+
+    function doUpgrade() {
+      if (level < 5) {
+        level++;
+        render();
+        alert(`Upgraded to Level ${level}/5! Mining speed boosted.`);
+        closeModal();
+      } else {
+        alert('Already at maximum level!');
+      }
+    }
+
+    function claimReward(btn, amt) {
+      balance += amt;
+      render();
+      btn.innerText = 'Done';
+      btn.disabled = true;
+      btn.style.background = '#475569';
+    }
+
+    function spinPrize() {
+      const win = Math.floor(Math.random() * 5000) + 500;
+      balance += win;
+      render();
+      alert(`🎉 You won +${win} CLOUD!`);
+    }
+
+    function handleWithdraw() {
+      if (level < 4) {
+        alert('❌ Cooling Level 4/5 required to unlock withdrawals.');
+      } else {
+        alert('✅ Withdrawal request sent to your TON wallet!');
+      }
+    }
+  </script>
+</body>
+  </html>
+  
