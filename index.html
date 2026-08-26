@@ -65,6 +65,7 @@
     .btn-green { background: #22c55e; color: #fff; }
     .btn-red { background: #ef4444; color: #fff; }
     .btn-blue { background: #00d2ff; color: #0b0f19; }
+    .btn-disabled { background: #334155 !important; color: #94a3b8 !important; cursor: not-allowed; }
 
     .flex-row {
       display: flex;
@@ -127,17 +128,46 @@
       background: rgba(0,0,0,0.85);
       z-index: 2000;
       justify-content: center;
-      align-items: center;
-      padding: 20px;
+      align-items: flex-end;
     }
-    .modal-content {
+    .modal-sheet {
       background: #131b2e;
-      border: 1px solid #233352;
-      border-radius: 16px;
+      border-top: 1px solid #233352;
+      border-radius: 20px 20px 0 0;
       padding: 20px;
       width: 100%;
-      max-width: 320px;
-      text-align: center;
+      max-width: 450px;
+      margin: 0 auto;
+      animation: slideUp 0.25s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+    .wallet-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0b0f19;
+      border: 1px solid #1f2c47;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .wallet-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .wallet-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
     }
   </style>
 </head>
@@ -159,7 +189,7 @@
     <div class="card">
       <div class="flex-row" style="font-size:12px; margin-bottom:10px; color:#8c9ba8;">
         <span>Energy: <b id="dispEnergy" style="color:#fff;">1000/1000</b></span>
-        <span style="color:#00d2ff;" id="dispSpeed">1.00 CLOUD/s</span>
+        <span style="color:#00d2ff;" id="dispSpeed">1.50 CLOUD/s</span>
       </div>
       <button class="btn btn-green" id="mineBtn">⚡ Start Mining</button>
     </div>
@@ -169,21 +199,21 @@
         <div style="font-size: 10px; color:#8c9ba8;">ACCOUNT STATUS</div>
         <div style="font-weight:700; color:#00d2ff; font-size:14px;" id="dispLevel">Cooling Level 1/5</div>
       </div>
-      <button class="btn btn-green" style="width:auto; padding:8px 14px; font-size:12px;" id="upgradeBtn">Upgrade</button>
+      <button class="btn btn-green" style="width:auto; padding:8px 14px; font-size:12px;" onclick="openUpgradeModal()">Upgrade</button>
     </div>
 
     <div class="booster-grid">
-      <div class="booster-item" onclick="openModal()">
+      <div class="booster-item" onclick="openUpgradeModal()">
         <div style="font-size:20px;">🚀</div>
         <div style="font-size:11px; font-weight:700;">Turbo 2x</div>
         <div style="font-size:10px; color:#eab308;">0.5 TON</div>
       </div>
-      <div class="booster-item" onclick="openModal()">
+      <div class="booster-item" onclick="openUpgradeModal()">
         <div style="font-size:20px;">❄️</div>
         <div style="font-size:11px; font-weight:700;">Cooling</div>
         <div style="font-size:10px; color:#eab308;">0.75 TON</div>
       </div>
-      <div class="booster-item" onclick="openModal()">
+      <div class="booster-item" onclick="openUpgradeModal()">
         <div style="font-size:20px;">🤖</div>
         <div style="font-size:11px; font-weight:700;">AI Node</div>
         <div style="font-size:10px; color:#eab308;">1.2 TON</div>
@@ -215,42 +245,95 @@
     <div class="card" style="text-align:center; margin-top:20px;">
       <div style="font-size:32px;">👥</div>
       <h3 style="margin:10px 0 5px;">Invite Friends</h3>
-      <p style="font-size:12px; color:#8c9ba8; margin-bottom:15px;">Earn +5,000 CLOUD per friend & 10% commission on deposits!</p>
+      <p style="font-size:12px; color:#8c9ba8; margin-bottom:15px;">Earn +5,000 CLOUD & +2 Extra Spins per invite!</p>
       <button class="btn btn-blue" onclick="copyRef()">📋 Copy Referral Link</button>
     </div>
   </div>
 
-  <!-- ROULETTE TAB -->
+  <!-- ROULETTE TAB (WITH LIMITS) -->
   <div id="pageRoulette" class="tab-page" style="text-align:center; padding:20px;">
-    <h3>Spin & Win</h3>
-    <p style="font-size:12px; color:#8c9ba8; margin:8px 0 20px;">Win up to 50,000 CLOUD</p>
-    <button class="btn btn-blue" style="max-width:200px; margin:0 auto;" onclick="spinPrize()">🎰 Lucky Spin</button>
+    <div class="card">
+      <div style="font-size:40px; margin-bottom:6px;">🎰</div>
+      <h3>Daily Lucky Spin</h3>
+      <div style="margin:12px 0;">
+        <span style="font-size:13px; color:#8c9ba8;">Spins Available Today:</span>
+        <div style="font-size:24px; font-weight:800; color:#00ff88; margin-top:4px;" id="dispSpins">3 / 3</div>
+      </div>
+
+      <button class="btn btn-blue" style="margin:12px auto; max-width:240px;" id="spinActionBtn" onclick="spinPrize()">⚡ Spin Wheel</button>
+      
+      <div id="timerMsg" style="font-size:11px; color:#ef4444; margin-top:8px; display:none;">
+        Daily limit reached! Next reset in: <b id="countdown">23h 59m</b>
+      </div>
+      <div style="font-size:11px; color:#8c9ba8; margin-top:12px;">
+        💡 Tip: Invite 1 friend from <b>Frens</b> tab to unlock +2 Bonus Spins instantly!
+      </div>
+    </div>
   </div>
 
   <!-- WITHDRAW TAB -->
   <div id="pageWithdraw" class="tab-page">
-    <div class="card" style="text-align:center; margin-top:20px;">
+    <div class="card" style="text-align:center; margin-top:16px;">
       <div style="font-size:12px; color:#8c9ba8;">ACCOUNT ASSETS</div>
       <div class="balance-val" id="dispWUsd">$0.00</div>
-      <div style="font-size:11px; color:#00d2ff; word-break:break-all; margin:8px 0;">
-        UQBiACm7FWJUVHVEi-9Xw4i5oWvR010rapFs1WtBHZXyG81p
+      
+      <div id="walletStateBox" style="background:#0b0f19; border:1px dashed #233352; border-radius:10px; padding:10px; margin:12px 0;">
+        <div style="font-size:11px; color:#8c9ba8;">Connected TON Wallet:</div>
+        <div id="connectedWalletLabel" style="font-size:12px; color:#00d2ff; font-weight:700; word-break:break-all;">Not Connected</div>
       </div>
-      <button class="btn btn-blue" style="margin-bottom:8px;" onclick="openModal()">📥 Deposit TON</button>
-      <button class="btn btn-green" onclick="handleWithdraw()">💳 Withdraw Payout</button>
+
+      <button class="btn btn-blue" style="margin-bottom:8px;" id="connectWalletBtn" onclick="openWalletModal()">🔗 Connect TON Wallet</button>
+      <button class="btn btn-green" onclick="handleWithdraw()">💳 Withdraw Funds</button>
     </div>
   </div>
 
-  <!-- MODAL -->
-  <div class="modal-overlay" id="modalBox">
-    <div class="modal-content">
-      <h3 style="margin-bottom:8px;">Upgrade & Deposit</h3>
-      <p style="font-size:12px; color:#8c9ba8; margin-bottom:12px;">Send TON to the deposit address to upgrade your cooling level:</p>
-      <div style="background:#0b0f19; border:1px dashed #00d2ff; padding:10px; border-radius:8px; font-size:10px; word-break:break-all; color:#00d2ff; margin-bottom:12px;">
+  <!-- MODAL 1: WALLET CONNECT POPUP -->
+  <div class="modal-overlay" id="walletModal">
+    <div class="modal-sheet">
+      <div class="flex-row" style="margin-bottom:15px;">
+        <h3 style="font-size:16px;">Connect your TON wallet</h3>
+        <span style="font-size:20px; cursor:pointer; color:#8c9ba8;" onclick="closeWalletModal()">✕</span>
+      </div>
+
+      <div class="wallet-option" onclick="connectSpecificWallet('Tonkeeper')">
+        <div class="wallet-info">
+          <div class="wallet-icon" style="background:#2f8af5; color:#fff;">💎</div>
+          <span>Tonkeeper</span>
+        </div>
+        <span style="font-size:11px; color:#00d2ff;">Connect</span>
+      </div>
+
+      <div class="wallet-option" onclick="connectSpecificWallet('Telegram Wallet')">
+        <div class="wallet-info">
+          <div class="wallet-icon" style="background:#229ED9; color:#fff;">✈️</div>
+          <span>Open Wallet in Telegram</span>
+        </div>
+        <span style="font-size:11px; color:#00d2ff;">Connect</span>
+      </div>
+
+      <div class="wallet-option" onclick="connectSpecificWallet('MyTonWallet')">
+        <div class="wallet-info">
+          <div class="wallet-icon" style="background:#ff9800; color:#fff;">🪙</div>
+          <span>MyTonWallet</span>
+        </div>
+        <span style="font-size:11px; color:#00d2ff;">Connect</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: UPGRADE / DEPOSIT -->
+  <div class="modal-overlay" id="upgradeModal">
+    <div class="modal-sheet">
+      <div class="flex-row" style="margin-bottom:15px;">
+        <h3 style="font-size:16px;">Upgrade Cooling Level</h3>
+        <span style="font-size:20px; cursor:pointer; color:#8c9ba8;" onclick="closeUpgradeModal()">✕</span>
+      </div>
+      <p style="font-size:12px; color:#8c9ba8; margin-bottom:12px;">Send <b>0.75 TON</b> to activate the next level & boost hash speed:</p>
+      <div style="background:#0b0f19; border:1px dashed #00d2ff; padding:10px; border-radius:8px; font-size:11px; word-break:break-all; color:#00d2ff; margin-bottom:12px;">
         UQBiACm7FWJUVHVEi-9Xw4i5oWvR010rapFs1WtBHZXyG81p
       </div>
-      <button class="btn btn-blue" style="margin-bottom:8px; padding:10px;" onclick="copyAddr()">Copy TON Address</button>
-      <button class="btn btn-green" style="margin-bottom:8px; padding:10px;" onclick="doUpgrade()">Activate Next Level</button>
-      <button class="btn" style="background:#334155; color:#fff; padding:10px;" onclick="closeModal()">Close</button>
+      <button class="btn btn-blue" style="margin-bottom:8px;" onclick="copyAddr()">Copy Deposit Address</button>
+      <button class="btn btn-green" onclick="doUpgrade()">Activate Next Level</button>
     </div>
   </div>
 
@@ -274,6 +357,8 @@
 
     let balance = parseFloat(localStorage.getItem('cp_bal')) || 0.000;
     let level = parseInt(localStorage.getItem('cp_lvl')) || 1;
+    let spinsLeft = localStorage.getItem('cp_spins') !== null ? parseInt(localStorage.getItem('cp_spins')) : 3;
+    let connectedWallet = localStorage.getItem('cp_wallet') || null;
     let energy = 1000;
     let isMining = false;
     let timer = null;
@@ -286,8 +371,30 @@
       document.getElementById('dispLevel').innerText = `Cooling Level ${level}/5`;
       document.getElementById('dispSpeed').innerText = `${(level * 1.5).toFixed(2)} CLOUD/s`;
       document.getElementById('dispEnergy').innerText = `${energy}/1000`;
+      
+      // Update spins status
+      document.getElementById('dispSpins').innerText = `${spinsLeft} / 3`;
+      const spinBtn = document.getElementById('spinActionBtn');
+      const timerMsg = document.getElementById('timerMsg');
+      if (spinsLeft <= 0) {
+        spinBtn.className = 'btn btn-disabled';
+        spinBtn.innerText = 'No Spins Left';
+        timerMsg.style.display = 'block';
+      } else {
+        spinBtn.className = 'btn btn-blue';
+        spinBtn.innerText = `⚡ Spin Wheel (${spinsLeft} left)`;
+        timerMsg.style.display = 'none';
+      }
+
+      if (connectedWallet) {
+        document.getElementById('connectedWalletLabel').innerText = connectedWallet;
+        document.getElementById('connectWalletBtn').innerText = '✅ Wallet Connected';
+        document.getElementById('connectWalletBtn').style.background = '#1e293b';
+      }
+
       localStorage.setItem('cp_bal', balance);
       localStorage.setItem('cp_lvl', level);
+      localStorage.setItem('cp_spins', spinsLeft);
     }
     render();
 
@@ -314,8 +421,6 @@
       }
     });
 
-    document.getElementById('upgradeBtn').addEventListener('click', openModal);
-
     function goTab(tabId, el) {
       document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -323,16 +428,18 @@
       el.classList.add('active');
     }
 
-    function openModal() { document.getElementById('modalBox').style.display = 'flex'; }
-    function closeModal() { document.getElementById('modalBox').style.display = 'none'; }
+    function openWalletModal() { document.getElementById('walletModal').style.display = 'flex'; }
+    function closeWalletModal() { document.getElementById('walletModal').style.display = 'none'; }
+    function openUpgradeModal() { document.getElementById('upgradeModal').style.display = 'flex'; }
+    function closeUpgradeModal() { document.getElementById('upgradeModal').style.display = 'none'; }
 
-    function copyAddr() {
-      navigator.clipboard.writeText('UQBiACm7FWJUVHVEi-9Xw4i5oWvR010rapFs1WtBHZXyG81p');
-      alert('Address Copied!');
-    }
-    function copyRef() {
-      navigator.clipboard.writeText('https://t.me/CloudPulseMiner_bot?start=ref123');
-      alert('Referral link copied!');
+    function connectSpecificWallet(walletName) {
+      const demoTonAddr = "UQBiACm7FWJUVHVEi-9Xw4i5oWvR010rapFs1WtBHZXyG81p";
+      connectedWallet = `${walletName} (${demoTonAddr.slice(0,4)}...${demoTonAddr.slice(-4)})`;
+      localStorage.setItem('cp_wallet', connectedWallet);
+      render();
+      closeWalletModal();
+      alert(`🎉 Successfully connected via ${walletName}!`);
     }
 
     function doUpgrade() {
@@ -340,10 +447,21 @@
         level++;
         render();
         alert(`Upgraded to Level ${level}/5! Mining speed boosted.`);
-        closeModal();
+        closeUpgradeModal();
       } else {
         alert('Already at maximum level!');
       }
+    }
+
+    function copyAddr() {
+      navigator.clipboard.writeText('UQBiACm7FWJUVHVEi-9Xw4i5oWvR010rapFs1WtBHZXyG81p');
+      alert('Address Copied!');
+    }
+    function copyRef() {
+      spinsLeft += 2; // reward extra spins
+      render();
+      navigator.clipboard.writeText('https://t.me/CloudPulseMiner_bot?start=ref123');
+      alert('Referral link copied! (+2 Bonus Spins Added)');
     }
 
     function claimReward(btn, amt) {
@@ -355,20 +473,31 @@
     }
 
     function spinPrize() {
-      const win = Math.floor(Math.random() * 5000) + 500;
+      if (spinsLeft <= 0) {
+        alert('❌ Daily spin limit reached! Come back tomorrow or invite friends for more spins.');
+        return;
+      }
+      spinsLeft--;
+      const rewards = [500, 1000, 1500, 2500, 5000];
+      const win = rewards[Math.floor(Math.random() * rewards.length)];
       balance += win;
       render();
-      alert(`🎉 You won +${win} CLOUD!`);
+      alert(`🎉 You won +${win} CLOUD! (${spinsLeft} daily spins left)`);
     }
 
     function handleWithdraw() {
+      if (!connectedWallet) {
+        alert('❌ Please connect your TON wallet first!');
+        openWalletModal();
+        return;
+      }
       if (level < 4) {
         alert('❌ Cooling Level 4/5 required to unlock withdrawals.');
+        openUpgradeModal();
       } else {
-        alert('✅ Withdrawal request sent to your TON wallet!');
+        alert('✅ Withdrawal request sent to your connected wallet!');
       }
     }
   </script>
 </body>
-  </html>
-  
+</html>
