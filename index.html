@@ -1,146 +1,296 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>CloudPulse Miner</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <style>
-        :root {
-            --bg-color: #0b0f19;
-            --card-bg: #131b2e;
-            --accent-green: #00ff88;
-            --accent-blue: #00d2ff;
-            --text-main: #ffffff;
-            --text-muted: #8a99ad;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; user-select: none; }
-        body { background: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
-        .header { padding: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f2a40; }
-        .user-tag { font-size: 14px; color: var(--accent-blue); font-weight: bold; }
-        .main-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
-        .balance-container { margin-bottom: 30px; }
-        .balance-label { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
-        .balance-amount { font-size: 38px; font-weight: 800; color: var(--accent-green); text-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
-        .miner-disc { width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, #1a2744 0%, #0d1527 100%); border: 3px solid var(--accent-blue); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 30px rgba(0, 210, 255, 0.25); cursor: pointer; transition: transform 0.1s ease; position: relative; }
-        .miner-disc:active { transform: scale(0.94); }
-        .miner-icon { font-size: 70px; }
-        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 320px; margin-top: 30px; }
-        .stat-card { background: var(--card-bg); padding: 12px; border-radius: 12px; border: 1px solid #1f2a40; text-align: center; }
-        .stat-val { font-size: 16px; font-weight: bold; color: var(--text-main); }
-        .stat-title { font-size: 11px; color: var(--text-muted); }
-        .bottom-nav { background: var(--card-bg); border-top: 1px solid #1f2a40; display: flex; justify-content: space-around; padding: 12px 0; }
-        .nav-btn { background: none; border: none; color: var(--text-muted); font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-        .nav-btn.active { color: var(--accent-green); }
-        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
-        .modal-box { background: var(--card-bg); padding: 24px; border-radius: 16px; width: 100%; max-width: 340px; border: 1px solid #1f2a40; text-align: center; }
-        .input-box { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #2a3b5c; background: #0b0f19; color: #fff; margin: 12px 0; outline: none; }
-        .action-btn { width: 100%; padding: 12px; border-radius: 8px; border: none; background: linear-gradient(90deg, #00ff88, #00d2ff); color: #000; font-weight: bold; cursor: pointer; font-size: 15px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>CloudPulse Mine</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      background-color: #0b0f19;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .header {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tag {
+      color: #00d2ff;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .sub-title {
+      font-size: 13px;
+      color: #8c9ba8;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .balance {
+      font-size: 42px;
+      font-weight: 800;
+      color: #00ff88;
+      text-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+      margin-bottom: 30px;
+    }
+    .tap-btn-container {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin-bottom: 35px;
+    }
+    .tap-btn {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #1a2942 0%, #0d1527 100%);
+      border: 3px solid #00d2ff;
+      box-shadow: 0 0 25px rgba(0, 210, 255, 0.3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 70px;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tap-btn:active {
+      transform: scale(0.92);
+    }
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      max-width: 320px;
+    }
+    .stat-card {
+      flex: 1;
+      background: #131b2e;
+      border: 1px solid #1f2c47;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: #7e8b9b;
+    }
+    .withdraw-section {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 320px;
+      gap: 15px;
+    }
+    .input-box {
+      width: 100%;
+      background: #131b2e;
+      border: 1px solid #1f2c47;
+      border-radius: 10px;
+      padding: 14px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .action-btn {
+      width: 100%;
+      background: #00d2ff;
+      color: #000;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .navbar {
+      display: flex;
+      justify-content: space-around;
+      background: #080c14;
+      border-top: 1px solid #161f30;
+      padding: 12px 0;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #607085;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+    .nav-item.active {
+      color: #00ff88;
+    }
+    .float-text {
+      position: absolute;
+      color: #00ff88;
+      font-weight: bold;
+      font-size: 20px;
+      animation: floatUp 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-50px); }
+    }
+  </style>
 </head>
 <body>
-    <div class="header">
-        <span class="user-tag" id="username">@miner</span>
-        <span style="font-size: 12px; color: var(--accent-green);">⚡ Online</span>
+
+  <div class="header">
+    <span class="tag" id="userTag">@miner</span>
+  </div>
+
+  <div class="main-content" id="mineTab">
+    <div class="sub-title">TOTAL CLOUD MINED</div>
+    <div class="balance" id="balanceDisplay">0.000</div>
+
+    <div class="tap-btn-container">
+      <button class="tap-btn" id="tapBtn">⚡</button>
     </div>
 
-    <div class="main-content">
-        <div class="balance-container">
-            <div class="balance-label">Total Cloud Mined</div>
-            <div class="balance-amount" id="balanceDisplay">0.000</div>
-        </div>
-
-        <div class="miner-disc" id="mineBtn">
-            <div class="miner-icon">⚡</div>
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-val">+0.005</div>
-                <div class="stat-title">Per Tap</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-val">Active</div>
-                <div class="stat-title">Mining Hash</div>
-            </div>
-        </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val">+0.005</div>
+        <div class="stat-lbl">Per Tap</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:#00d2ff;">Active</div>
+        <div class="stat-lbl">Mining Hash</div>
+      </div>
     </div>
+  </div>
 
-    <div class="bottom-nav">
-        <button class="nav-btn active"><span>⛏️</span>Mine</button>
-        <button class="nav-btn" onclick="openWithdraw()"><span>💳</span>Withdraw</button>
+  <div class="main-content" id="withdrawTab" style="display:none;">
+    <div class="sub-title">WITHDRAW TON / CLOUD</div>
+    <div class="balance" id="withdrawBalance">0.000</div>
+    <div class="withdraw-section" style="display:flex;">
+      <input type="text" class="input-box" id="walletAddr" placeholder="Enter Tonkeeper / TON Address" />
+      <button class="action-btn" onclick="submitWithdraw()">Withdraw Funds</button>
+      <div id="statusMsg" style="font-size:12px; color:#8c9ba8; text-align:center;">Min withdrawal: 5.000 CLOUD</div>
     </div>
+  </div>
 
-    <div class="modal" id="withdrawModal">
-        <div class="modal-box">
-            <h3>Withdraw TON</h3>
-            <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Min withdraw: 1000 HASH</p>
-            <input type="text" id="walletInput" class="input-box" placeholder="Your TON Wallet Address (UQ...)">
-            <button class="action-btn" onclick="submitWithdraw()">Request Payout</button>
-            <button class="nav-btn" style="width: 100%; margin-top: 10px;" onclick="closeWithdraw()">Cancel</button>
-        </div>
-    </div>
+  <div class="navbar">
+    <button class="nav-item active" id="navMine" onclick="showTab('mine')">
+      <span>⛏️</span>
+      <span>Mine</span>
+    </button>
+    <button class="nav-item" id="navWithdraw" onclick="showTab('withdraw')">
+      <span>💳</span>
+      <span>Withdraw</span>
+    </button>
+  </div>
 
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.expand();
+      if (tg.initDataUnsafe?.user?.username) {
+        document.getElementById('userTag').innerText = '@' + tg.initDataUnsafe.user.username;
+      }
+    }
 
-        const SUPABASE_URL = "https://vbvveolxdxiovnfbrjnv.supabase.co";
-        const SUPABASE_KEY = "Sb_secret_6740BVmLS3IMOcTrtbp_lQ_8dodNX3K";
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let balance = parseFloat(localStorage.getItem('cloud_balance')) || 0.000;
+    const balanceDisplay = document.getElementById('balanceDisplay');
+    const withdrawBalance = document.getElementById('withdrawBalance');
+    const tapBtn = document.getElementById('tapBtn');
 
-        let telegramUser = tg.initDataUnsafe?.user || { id: 1977871870, username: "Sumit" };
-        document.getElementById("username").innerText = "@" + (telegramUser.username || telegramUser.first_name || "miner");
+    function updateDisplay() {
+      balanceDisplay.innerText = balance.toFixed(3);
+      withdrawBalance.innerText = balance.toFixed(3);
+      localStorage.setItem('cloud_balance', balance.toString());
+    }
+    updateDisplay();
 
-        let balance = 1000;
-        const balanceDisplay = document.getElementById("balanceDisplay");
+    tapBtn.addEventListener('click', (e) => {
+      balance += 0.005;
+      updateDisplay();
 
-        async function initUser() {
-            try {
-                let { data } = await supabase.from('users').select('*').eq('telegram_id', telegramUser.id).single();
-                if (!data) {
-                    await supabase.from('users').insert([{ telegram_id: telegramUser.id, balance: 1000 }]);
-                    balance = 1000;
-                } else {
-                    balance = parseFloat(data.balance);
-                }
-            } catch (err) {
-                console.log("DB sync fallback:", err);
-            }
-            balanceDisplay.innerText = balance.toFixed(3);
-        }
-        initUser();
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
+      }
 
-        document.getElementById("mineBtn").addEventListener("click", () => {
-            balance += 0.005;
-            balanceDisplay.innerText = balance.toFixed(3);
-            tg.HapticFeedback?.impactOccurred('light');
-            confetti({ particleCount: 15, spread: 40, origin: { y: 0.6 } });
-            saveBalance();
-        });
+      const floatEl = document.createElement('div');
+      floatEl.className = 'float-text';
+      floatEl.innerText = '+0.005';
+      floatEl.style.left = (e.offsetX || 100) + 'px';
+      floatEl.style.top = (e.offsetY || 100) + 'px';
+      tapBtn.parentElement.appendChild(floatEl);
+      setTimeout(() => floatEl.remove(), 600);
+    });
 
-        let saveTimeout;
-        function saveBalance() {
-            clearTimeout(saveTimeout);
-            saveTimeout = setTimeout(async () => {
-                await supabase.from('users').update({ balance }).eq('telegram_id', telegramUser.id);
-            }, 800);
-        }
+    function showTab(tab) {
+      const mineTab = document.getElementById('mineTab');
+      const withdrawTab = document.getElementById('withdrawTab');
+      const navMine = document.getElementById('navMine');
+      const navWithdraw = document.getElementById('navWithdraw');
 
-        function openWithdraw() { document.getElementById("withdrawModal").style.display = "flex"; }
-        function closeWithdraw() { document.getElementById("withdrawModal").style.display = "none"; }
+      if (tab === 'mine') {
+        mineTab.style.display = 'flex';
+        withdrawTab.style.display = 'none';
+        navMine.classList.add('active');
+        navWithdraw.classList.remove('active');
+      } else {
+        mineTab.style.display = 'none';
+        withdrawTab.style.display = 'flex';
+        navMine.classList.remove('active');
+        navWithdraw.classList.add('active');
+      }
+    }
 
-        async function submitWithdraw() {
-            const wallet = document.getElementById("walletInput").value.trim();
-            if (!wallet) return alert("Please enter wallet address");
-            if (balance < 1000) return alert("Minimum balance is 1000");
-
-            await supabase.from('withdrawals').insert([{ telegram_id: telegramUser.id, wallet_address: wallet, amount: balance }]);
-            alert("Withdrawal submitted successfully!");
-            closeWithdraw();
-        }
-    </script>
+    function submitWithdraw() {
+      const addr = document.getElementById('walletAddr').value.trim();
+      const statusMsg = document.getElementById('statusMsg');
+      if (!addr) {
+        statusMsg.style.color = '#ff4d4d';
+        statusMsg.innerText = 'Please enter your TON wallet address.';
+        return;
+      }
+      if (balance < 5.0) {
+        statusMsg.style.color = '#ff4d4d';
+        statusMsg.innerText = 'Minimum withdrawal is 5.000 CLOUD.';
+        return;
+      }
+      statusMsg.style.color = '#00ff88';
+      statusMsg.innerText = 'Withdrawal request submitted for ' + addr;
+      balance = 0;
+      updateDisplay();
+    }
+  </script>
 </body>
 </html>
