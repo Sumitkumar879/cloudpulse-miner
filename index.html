@@ -54,13 +54,13 @@
       font-weight: 800;
       color: #00ff88;
       text-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
-      margin-bottom: 30px;
+      margin-bottom: 25px;
     }
     .tap-btn-container {
       position: relative;
-      width: 220px;
-      height: 220px;
-      margin-bottom: 35px;
+      width: 210px;
+      height: 210px;
+      margin-bottom: 30px;
     }
     .tap-btn {
       width: 100%;
@@ -72,7 +72,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 70px;
+      font-size: 65px;
       cursor: pointer;
       transition: transform 0.08s ease;
       outline: none;
@@ -104,22 +104,25 @@
       font-size: 11px;
       color: #7e8b9b;
     }
-    .withdraw-section {
-      display: none;
-      flex-direction: column;
-      align-items: center;
+    .form-card {
       width: 100%;
       max-width: 320px;
-      gap: 15px;
+      background: #131b2e;
+      border: 1px solid #1f2c47;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
     .input-box {
       width: 100%;
-      background: #131b2e;
-      border: 1px solid #1f2c47;
+      background: #0b0f19;
+      border: 1px solid #233352;
       border-radius: 10px;
-      padding: 14px;
+      padding: 12px;
       color: #fff;
-      font-size: 14px;
+      font-size: 13px;
       outline: none;
     }
     .action-btn {
@@ -129,16 +132,28 @@
       font-weight: 700;
       border: none;
       border-radius: 10px;
-      padding: 14px;
-      font-size: 15px;
+      padding: 13px;
+      font-size: 14px;
       cursor: pointer;
+    }
+    .copy-box {
+      background: #0b0f19;
+      border: 1px dashed #00d2ff;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      word-break: break-all;
+      color: #8c9ba8;
+      text-align: center;
+      cursor: pointer;
+      line-height: 1.4;
     }
     .navbar {
       display: flex;
       justify-content: space-around;
       background: #080c14;
       border-top: 1px solid #161f30;
-      padding: 12px 0;
+      padding: 10px 0;
     }
     .nav-item {
       display: flex;
@@ -146,14 +161,14 @@
       align-items: center;
       gap: 4px;
       color: #607085;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       background: none;
       border: none;
     }
     .nav-item.active {
-      color: #00ff88;
+      color: #00d2ff;
     }
     .float-text {
       position: absolute;
@@ -175,6 +190,7 @@
     <span class="tag" id="userTag">@miner</span>
   </div>
 
+  <!-- MINE TAB -->
   <div class="main-content" id="mineTab">
     <div class="sub-title">TOTAL CLOUD MINED</div>
     <div class="balance" id="balanceDisplay">0.000</div>
@@ -195,23 +211,46 @@
     </div>
   </div>
 
-  <div class="main-content" id="withdrawTab" style="display:none;">
-    <div class="sub-title">WITHDRAW TON / CLOUD</div>
-    <div class="balance" id="withdrawBalance">0.000</div>
-    <div class="withdraw-section" style="display:flex;">
-      <input type="text" class="input-box" id="walletAddr" placeholder="Enter Tonkeeper / TON Address" />
-      <button class="action-btn" onclick="submitWithdraw()">Withdraw Funds</button>
-      <div id="statusMsg" style="font-size:12px; color:#8c9ba8; text-align:center;">Min withdrawal: 5.000 CLOUD</div>
+  <!-- DEPOSIT TAB -->
+  <div class="main-content" id="depositTab" style="display:none;">
+    <div class="sub-title">DEPOSIT TON TO BOOST SPEED</div>
+    <div class="balance" style="color:#00d2ff; font-size: 30px; margin-bottom:15px;">Deposit TON</div>
+    
+    <div class="form-card">
+      <div style="font-size:12px; color:#8c9ba8;">Send TON to this official deposit address:</div>
+      <div class="copy-box" id="adminWallet" onclick="copyWallet()">
+        UQBiACm7FWJUVHVEi-9Xw4i5oWvR010rapFs1WtBHZXyG81p
+      </div>
+      <div style="font-size:11px; color:#00ff88; text-align:center;">Tap address above to copy</div>
+      <button class="action-btn" onclick="copyWallet()">📋 Copy TON Address</button>
+      <div style="font-size:11px; color:#7e8b9b; text-align:center;">1 TON = +0.05 per tap boost</div>
     </div>
   </div>
 
+  <!-- WITHDRAW TAB -->
+  <div class="main-content" id="withdrawTab" style="display:none;">
+    <div class="sub-title">WITHDRAW TON / CLOUD</div>
+    <div class="balance" id="withdrawBalance">0.000</div>
+    
+    <div class="form-card">
+      <input type="text" class="input-box" id="walletAddr" placeholder="Enter Tonkeeper / TON Address" />
+      <button class="action-btn" onclick="submitWithdraw()">Withdraw Funds</button>
+      <div id="statusMsg" style="font-size:11px; color:#8c9ba8; text-align:center;">Min withdrawal: 5.000 CLOUD</div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
   <div class="navbar">
     <button class="nav-item active" id="navMine" onclick="showTab('mine')">
-      <span>⛏️</span>
+      <span style="font-size:18px;">⛏️</span>
       <span>Mine</span>
     </button>
+    <button class="nav-item" id="navDeposit" onclick="showTab('deposit')">
+      <span style="font-size:18px;">📥</span>
+      <span>Deposit</span>
+    </button>
     <button class="nav-item" id="navWithdraw" onclick="showTab('withdraw')">
-      <span>💳</span>
+      <span style="font-size:18px;">💳</span>
       <span>Withdraw</span>
     </button>
   </div>
@@ -255,21 +294,22 @@
     });
 
     function showTab(tab) {
-      const mineTab = document.getElementById('mineTab');
-      const withdrawTab = document.getElementById('withdrawTab');
-      const navMine = document.getElementById('navMine');
-      const navWithdraw = document.getElementById('navWithdraw');
+      document.getElementById('mineTab').style.display = tab === 'mine' ? 'flex' : 'none';
+      document.getElementById('depositTab').style.display = tab === 'deposit' ? 'flex' : 'none';
+      document.getElementById('withdrawTab').style.display = tab === 'withdraw' ? 'flex' : 'none';
 
-      if (tab === 'mine') {
-        mineTab.style.display = 'flex';
-        withdrawTab.style.display = 'none';
-        navMine.classList.add('active');
-        navWithdraw.classList.remove('active');
+      document.getElementById('navMine').classList.toggle('active', tab === 'mine');
+      document.getElementById('navDeposit').classList.toggle('active', tab === 'deposit');
+      document.getElementById('navWithdraw').classList.toggle('active', tab === 'withdraw');
+    }
+
+    function copyWallet() {
+      const addr = "UQBiACm7FWJUVHVEi-9Xw4i5oWvR010rapFs1WtBHZXyG81p";
+      navigator.clipboard.writeText(addr);
+      if (tg?.showAlert) {
+        tg.showAlert('Address copied to clipboard!');
       } else {
-        mineTab.style.display = 'none';
-        withdrawTab.style.display = 'flex';
-        navMine.classList.remove('active');
-        navWithdraw.classList.add('active');
+        alert('Address copied!');
       }
     }
 
@@ -293,4 +333,5 @@
     }
   </script>
 </body>
-</html>
+        </html>
+        
