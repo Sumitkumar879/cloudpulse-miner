@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CloudPulse Miner</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #131b2e;
+            --accent-green: #00ff88;
+            --accent-blue: #00d2ff;
+            --text-main: #ffffff;
+            --text-muted: #8a99ad;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; user-select: none; }
+        body { background: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+        .header { padding: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f2a40; }
+        .user-tag { font-size: 14px; color: var(--accent-blue); font-weight: bold; }
+        .main-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+        .balance-container { margin-bottom: 30px; }
+        .balance-label { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .balance-amount { font-size: 38px; font-weight: 800; color: var(--accent-green); text-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
+        .miner-disc { width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, #1a2744 0%, #0d1527 100%); border: 3px solid var(--accent-blue); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 30px rgba(0, 210, 255, 0.25); cursor: pointer; transition: transform 0.1s ease; position: relative; }
+        .miner-disc:active { transform: scale(0.94); }
+        .miner-icon { font-size: 70px; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 320px; margin-top: 30px; }
+        .stat-card { background: var(--card-bg); padding: 12px; border-radius: 12px; border: 1px solid #1f2a40; text-align: center; }
+        .stat-val { font-size: 16px; font-weight: bold; color: var(--text-main); }
+        .stat-title { font-size: 11px; color: var(--text-muted); }
+        .bottom-nav { background: var(--card-bg); border-top: 1px solid #1f2a40; display: flex; justify-content: space-around; padding: 12px 0; }
+        .nav-btn { background: none; border: none; color: var(--text-muted); font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+        .nav-btn.active { color: var(--accent-green); }
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+        .modal-box { background: var(--card-bg); padding: 24px; border-radius: 16px; width: 100%; max-width: 340px; border: 1px solid #1f2a40; text-align: center; }
+        .input-box { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #2a3b5c; background: #0b0f19; color: #fff; margin: 12px 0; outline: none; }
+        .action-btn { width: 100%; padding: 12px; border-radius: 8px; border: none; background: linear-gradient(90deg, #00ff88, #00d2ff); color: #000; font-weight: bold; cursor: pointer; font-size: 15px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <span class="user-tag" id="username">@miner</span>
+        <span style="font-size: 12px; color: var(--accent-green);">⚡ Online</span>
+    </div>
+
+    <div class="main-content">
+        <div class="balance-container">
+            <div class="balance-label">Total Cloud Mined</div>
+            <div class="balance-amount" id="balanceDisplay">0.000</div>
+        </div>
+
+        <div class="miner-disc" id="mineBtn">
+            <div class="miner-icon">⚡</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-val">+0.005</div>
+                <div class="stat-title">Per Tap</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val">Active</div>
+                <div class="stat-title">Mining Hash</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-btn active"><span>⛏️</span>Mine</button>
+        <button class="nav-btn" onclick="openWithdraw()"><span>💳</span>Withdraw</button>
+    </div>
+
+    <div class="modal" id="withdrawModal">
+        <div class="modal-box">
+            <h3>Withdraw TON</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Min withdraw: 1000 HASH</p>
+            <input type="text" id="walletInput" class="input-box" placeholder="Your TON Wallet Address (UQ...)">
+            <button class="action-btn" onclick="submitWithdraw()">Request Payout</button>
+            <button class="nav-btn" style="width: 100%; margin-top: 10px;" onclick="closeWithdraw()">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const SUPABASE_URL = "https://vbvveolxdxiovnfbrjnv.supabase.co";
+        const SUPABASE_KEY = "Sb_secret_6740BVmLS3IMOcTrtbp_lQ_8dodNX3K";
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let telegramUser = tg.initDataUnsafe?.user || { id: 1977871870, username: "Sumit" };
+        document.getElementById("username").innerText = "@" + (telegramUser.username || telegramUser.first_name || "miner");
+
+        let balance = 1000;
+        const balanceDisplay = document.getElementById("balanceDisplay");
+
+        async function initUser() {
+            try {
+                let { data } = await supabase.from('users').select('*').eq('telegram_id', telegramUser.id).single();
+                if (!data) {
+                    await supabase.from('users').insert([{ telegram_id: telegramUser.id, balance: 1000 }]);
+                    balance = 1000;
+                } else {
+                    balance = parseFloat(data.balance);
+                }
+            } catch (err) {
+                console.log("DB sync fallback:", err);
+            }
+            balanceDisplay.innerText = balance.toFixed(3);
+        }
+        initUser();
+
+        document.getElementById("mineBtn").addEventListener("click", () => {
+            balance += 0.005;
+            balanceDisplay.innerText = balance.toFixed(3);
+            tg.HapticFeedback?.impactOccurred('light');
+            confetti({ particleCount: 15, spread: 40, origin: { y: 0.6 } });
+            saveBalance();
+        });
+
+        let saveTimeout;
+        function saveBalance() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(async () => {
+                await supabase.from('users').update({ balance }).eq('telegram_id', telegramUser.id);
+            }, 800);
+        }
+
+        function openWithdraw() { document.getElementById("withdrawModal").style.display = "flex"; }
+        function closeWithdraw() { document.getElementById("withdrawModal").style.display = "none"; }
+
+        async function submitWithdraw() {
+            const wallet = document.getElementById("walletInput").value.trim();
+            if (!wallet) return alert("Please enter wallet address");
+            if (balance < 1000) return alert("Minimum balance is 1000");
+
+            await supabase.from('withdrawals').insert([{ telegram_id: telegramUser.id, wallet_address: wallet, amount: balance }]);
+            alert("Withdrawal submitted successfully!");
+            closeWithdraw();
+        }
+    </script>
+</body>
+</html>
